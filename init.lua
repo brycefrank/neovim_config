@@ -1,5 +1,4 @@
 -- Set <space> as the leader key
--- See `:help mapleader`
 --  NOTE: Must happen before plugins are loaded (otherwise wrong leader will be used)
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
@@ -7,16 +6,8 @@ vim.g.maplocalleader = ' '
 -- Set to true if you have a Nerd Font installed and selected in the terminal
 vim.g.have_nerd_font = false
 
--- [[ Setting options ]]
--- See `:help vim.o`
--- NOTE: You can change these options as you wish!
---  For more options, you can see `:help option-list`
-
 -- Make line numbers default
 vim.o.number = true
--- You can also add relative line numbers, to help with jumping.
---  Experiment for yourself to see if you like it!
--- vim.o.relativenumber = true
 
 -- Enable mouse mode, can be useful for resizing splits for example!
 vim.o.mouse = 'a'
@@ -66,6 +57,7 @@ vim.opt.listchars = { tab = '» ', trail = '·', nbsp = '␣' }
 
 -- Add 80 character linewidth
 vim.opt.colorcolumn = '80'
+vim.opt.textwidth = 80
 
 -- Preview substitutions live, as you type!
 vim.o.inccommand = 'split'
@@ -81,12 +73,20 @@ vim.o.scrolloff = 10
 -- See `:help 'confirm'`
 vim.o.confirm = true
 
+vim.opt.shiftwidth = 2
+vim.opt.tabstop = 2
+vim.opt.softtabstop = 2
+vim.opt.expandtab = true
+
 -- [[ Basic Keymaps ]]
 --  See `:help vim.keymap.set()`
 
 -- Clear highlights on search when pressing <Esc> in normal mode
 --  See `:help hlsearch`
 vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
+
+-- A keymap for formatting parapgraphs to the textwidth (wrap paragraph)
+vim.keymap.set('n', '<leader>wp', 'gwip', { desc = '[W]rap [P]aragraph' })
 
 -- Diagnostic Config & Keymaps
 vim.diagnostic.config {
@@ -103,22 +103,14 @@ vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagn
 --
 -- NOTE: This won't work in all terminal emulators/tmux/etc. Try your own mapping
 -- or just use <C-\><C-n> to exit terminal mode
-vim.keymap.set('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
+vim.keymap.set('t', '<Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
 
 vim.keymap.set('n', '<C-h>', '<C-w><C-h>', { desc = 'Move focus to the left window' })
 vim.keymap.set('n', '<C-l>', '<C-w><C-l>', { desc = 'Move focus to the right window' })
 vim.keymap.set('n', '<C-j>', '<C-w><C-j>', { desc = 'Move focus to the lower window' })
 vim.keymap.set('n', '<C-k>', '<C-w><C-k>', { desc = 'Move focus to the upper window' })
 
--- NOTE: Some terminals have colliding keymaps or are not able to send distinct keycodes
--- vim.keymap.set("n", "<C-S-h>", "<C-w>H", { desc = "Move window to the left" })
--- vim.keymap.set("n", "<C-S-l>", "<C-w>L", { desc = "Move window to the right" })
--- vim.keymap.set("n", "<C-S-j>", "<C-w>J", { desc = "Move window to the lower" })
--- vim.keymap.set("n", "<C-S-k>", "<C-w>K", { desc = "Move window to the upper" })
-
 -- [[ Basic Autocommands ]]
---  See `:help lua-guide-autocommands`
-
 -- Highlight when yanking (copying) text
 --  Try it with `yap` in normal mode
 --  See `:help vim.hl.on_yank()`
@@ -145,6 +137,23 @@ rtp:prepend(lazypath)
 require('lazy').setup({
   {
     'github/copilot.vim',
+  },
+  {
+    'nvim-lualine/lualine.nvim',
+    dependencies = { 'nvim-tree/nvim-web-devicons', opt = true },
+    config = function()
+      require('lualine').setup {
+        options = { theme = 'auto' },
+      }
+    end,
+  },
+  {
+    'CopilotC-Nvim/CopilotChat.nvim',
+    dependencies = {
+      { 'nvim-lua/plenary.nvim', branch = 'master' },
+    },
+    build = 'make tiktoken',
+    opts = {},
   },
   {
     'Vigemus/iron.nvim',
@@ -174,7 +183,7 @@ require('lazy').setup({
       vim.keymap.set('n', '<leader>rs', '<cmd>IronRepl<cr>')
 
       -- Send tar_make() to R REPL
-      vim.keymap.set('n', '<leader>rt', function() iron.send('r', 'tar_make()\n') end, { desc = '[R]un [T]ar Make' })
+      vim.keymap.set('n', '<leader>rt', function() iron.send('r', 'targets::tar_make()\n') end, { desc = '[R]un [T]ar Make' })
     end,
   },
   {
@@ -411,7 +420,6 @@ require('lazy').setup({
       vim.keymap.set('n', '<leader>sn', function() builtin.find_files { cwd = vim.fn.stdpath 'config' } end, { desc = '[S]earch [N]eovim files' })
     end,
   },
-
   -- LSP Plugins
   {
     -- Main LSP Configuration
@@ -533,17 +541,12 @@ require('lazy').setup({
       --  See `:help lsp-config` for information about keys and how to configure
       ---@type table<string, vim.lsp.Config>
       local servers = {
-        -- clangd = {},
-        -- gopls = {},
-        -- pyright = {},
-        -- rust_analyzer = {},
-        --
-        -- Some languages (like typescript) have entire language plugins that can be useful:
-        --    https://github.com/pmizio/typescript-tools.nvim
-        --
-        -- But for many setups, the LSP (`ts_ls`) will work just fine
-        -- ts_ls = {},
-        r_language_server = {},
+        r_language_server = {
+          filetypes = { 'r', 'quarto' },
+        },
+        marksman = {
+          filetypes = { 'markdown', 'quarto' },
+        },
 
         stylua = {}, -- Used to format Lua code
 
@@ -597,7 +600,6 @@ require('lazy').setup({
       end
     end,
   },
-
   { -- Autoformat
     'stevearc/conform.nvim',
     event = { 'BufWritePre' },
@@ -638,7 +640,6 @@ require('lazy').setup({
       },
     },
   },
-
   { -- Autocompletion
     'saghen/blink.cmp',
     event = 'VimEnter',
@@ -692,14 +693,12 @@ require('lazy').setup({
       enabled = function() return not vim.tbl_contains({ 'markdown', 'quarto' }, vim.bo.filetype) and vim.bo.buftype ~= 'prompt' and vim.b.completion ~= false end,
     },
   },
-
   { -- You can easily change to a different colorscheme.
     'catppuccin/nvim',
     name = 'catppuccin',
     priority = 1000,
     init = function() vim.cmd.colorscheme 'catppuccin-mocha' end,
   },
-
   -- Highlight todo, notes, etc in comments
   {
     'folke/todo-comments.nvim',
@@ -710,7 +709,6 @@ require('lazy').setup({
     ---@diagnostic disable-next-line: missing-fields
     opts = { signs = false },
   },
-
   { -- Collection of various small independent plugins/modules
     'nvim-mini/mini.nvim',
     config = function()
@@ -728,25 +726,8 @@ require('lazy').setup({
       -- - sd'   - [S]urround [D]elete [']quotes
       -- - sr)'  - [S]urround [R]eplace [)] [']
       require('mini.surround').setup()
-
-      -- Simple and easy statusline.
-      --  You could remove this setup call if you don't like it,
-      --  and try some other statusline plugin
-      local statusline = require 'mini.statusline'
-      -- set use_icons to true if you have a Nerd Font
-      statusline.setup { use_icons = vim.g.have_nerd_font }
-
-      -- You can configure sections in the statusline by overriding their
-      -- default behavior. For example, here we set the section for
-      -- cursor location to LINE:COLUMN
-      ---@diagnostic disable-next-line: duplicate-set-field
-      statusline.section_location = function() return '%2l:%-2v' end
-
-      -- ... and there is more!
-      --  Check out: https://github.com/nvim-mini/mini.nvim
     end,
   },
-
   { -- Highlight, edit, and navigate code
     'nvim-treesitter/nvim-treesitter',
     lazy = false,
@@ -772,7 +753,6 @@ require('lazy').setup({
       })
     end,
   },
-
   -- The following comments only work if you have downloaded the kickstart repo, not just copy pasted the
   -- init.lua. If you want these files, they are in the repository, so you can just download them and
   -- place them in the correct locations.
@@ -829,3 +809,24 @@ vim.keymap.set('n', '<leader>rs', function()
   local cmd = 'source("' .. filename .. '")\r'
   require('iron.core').send('r', cmd)
 end, { desc = '[R] Save and [S]ource file' })
+
+vim.keymap.set('n', '<leader>co', '<cmd>CopilotChatOpen<CR>', { desc = '[C]opilotChat [O]pen' })
+vim.keymap.set('n', '<leader>cc', '<cmd>CopilotChatClose<CR>', { desc = '[C]opilotChat [C]lose' })
+vim.keymap.set('n', '<leader>ct', '<cmd>CopilotChatToggle<CR>', { desc = '[C]opilotChat [T]oggle' })
+
+vim.keymap.set('n', '<leader>qr', function()
+  vim.cmd 'silent write'
+  local filename = vim.api.nvim_buf_get_name(0)
+  local cmd = 'quarto render "' .. filename .. '"'
+  vim.notify('Rendering Quarto file: ' .. filename, vim.log.levels.INFO)
+  vim.fn.jobstart(cmd, {
+    detach = true,
+    on_exit = function(_, code)
+      if code == 0 then
+        vim.schedule(function() vim.notify('Quarto render finished: ' .. filename, vim.log.levels.INFO) end)
+      else
+        vim.schedule(function() vim.notify('Quarto render failed: ' .. filename, vim.log.levels.ERROR) end)
+      end
+    end,
+  })
+end, { desc = '[Q]uarto [R]ender file' })
