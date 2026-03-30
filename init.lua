@@ -327,17 +327,38 @@ require('lazy').setup({
       -- [[ Configure Telescope ]]
       -- See `:help telescope` and `:help telescope.setup()`
       require('telescope').setup {
-        -- You can put your default mappings / updates / etc. in here
-        --  All the info you're looking for is in `:help telescope.setup()`
-        --
-        -- defaults = {
-        --   mappings = {
-        --     i = { ['<c-enter>'] = 'to_fuzzy_refine' },
-        --   },
-        -- },
-        -- pickers = {}
+        defaults = {
+          file_ignore_patterns = {
+            'node_modules',
+            '%.csv',
+            '%.png',
+            '%.tif',
+            '%.mxd',
+            '%.pdf',
+            '%.docx',
+            '%.xlsx',
+            '%.pptx',
+            '%.zip',
+            '%.tar',
+            '%.tar.gz',
+            '%.rar',
+            '%.shp',
+            '%.sbx',
+            '%.sbn',
+            '%.shx',
+            '%.cpg',
+            '%.geojson',
+            '%.prj',
+            '%.dbf',
+            '%.RDS',
+            '%.RDS',
+          },
+        },
         extensions = {
           ['ui-select'] = { require('telescope.themes').get_dropdown() },
+          bibtex = {
+            depth = 2,
+          },
         },
       }
 
@@ -419,6 +440,13 @@ require('lazy').setup({
       -- Shortcut for searching your Neovim configuration files
       vim.keymap.set('n', '<leader>sn', function() builtin.find_files { cwd = vim.fn.stdpath 'config' } end, { desc = '[S]earch [N]eovim files' })
     end,
+  },
+  {
+    'nvim-telescope/telescope-bibtex.nvim',
+    dependencies = {
+      'nvim-telescope/telescope.nvim',
+    },
+    config = function() require('telescope').load_extension 'bibtex' end,
   },
   -- LSP Plugins
   {
@@ -830,3 +858,5 @@ vim.keymap.set('n', '<leader>qr', function()
     end,
   })
 end, { desc = '[Q]uarto [R]ender file' })
+
+vim.keymap.set('n', '<leader>sb', require('telescope').extensions.bibtex.bibtex, { desc = '[S]earch [B]ibTeX entries' })
