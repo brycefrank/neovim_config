@@ -188,6 +188,7 @@ require('lazy').setup({
   },
   {
     'jmbuhr/otter.nvim',
+    ft = { 'quarto' },
     dependencies = {
       'nvim-treesitter/nvim-treesitter',
       'neovim/nvim-lspconfig',
@@ -198,7 +199,6 @@ require('lazy').setup({
       },
     },
   },
-
   -- Alternatively, use `config = function() ... end` for full control over the configuration.
   -- If you prefer to call `setup` explicitly, use:
   --    {
@@ -257,6 +257,7 @@ require('lazy').setup({
 
       -- Document existing key chains
       spec = {
+        { '<leader>s', group = '[B]uffer', mode = { 'n' } },
         { '<leader>s', group = '[S]earch', mode = { 'n', 'v' } },
         { '<leader>t', group = '[T]oggle' },
         { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } }, -- Enable gitsigns recommended keymaps first
@@ -570,10 +571,11 @@ require('lazy').setup({
       ---@type table<string, vim.lsp.Config>
       local servers = {
         r_language_server = {
-          filetypes = { 'r', 'quarto' },
+          filetypes = { 'r' },
         },
         marksman = {
           filetypes = { 'markdown', 'quarto' },
+          root_markers = { '.marksman.toml', '_quarto.yml' },
         },
 
         stylua = {}, -- Used to format Lua code
@@ -763,7 +765,7 @@ require('lazy').setup({
     branch = 'main',
     -- [[ Configure Treesitter ]] See `:help nvim-treesitter-intro`
     config = function()
-      local parsers = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' }
+      local parsers = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc', 'python', 'r' }
       require('nvim-treesitter').install(parsers)
 
       vim.api.nvim_create_autocmd('FileType', {
@@ -779,6 +781,31 @@ require('lazy').setup({
           vim.treesitter.start(buf, language)
         end,
       })
+    end,
+    vim.treesitter.language.register('markdown', { 'rmarkdown', 'quarto' }),
+  },
+  {
+    'stevearc/aerial.nvim',
+    dependencies = {
+      'nvim-treesitter/nvim-treesitter',
+      'nvim-tree/nvim-web-devicons',
+    },
+    config = function()
+      require('aerial').setup {
+        nav = {
+          border = 'solid',
+          keymaps = {
+            ['<Esc>'] = '<cmd>AerialNavClose<CR>',
+            ['<Left>'] = 'actions.left',
+            ['<Right>'] = 'actions.right',
+          },
+        },
+        on_attach = function(bufnr)
+          -- Jump forwards/backwards between symbols
+          vim.keymap.set('n', '[d', '<cmd>AerialPrev<CR>', { buffer = bufnr, desc = 'Go to previous symbol' })
+          vim.keymap.set('n', ']d', '<cmd>AerialNext<CR>', { buffer = bufnr, desc = 'Go to next symbol' })
+        end,
+      }
     end,
   },
   -- The following comments only work if you have downloaded the kickstart repo, not just copy pasted the
@@ -838,9 +865,14 @@ vim.keymap.set('n', '<leader>rs', function()
   require('iron.core').send('r', cmd)
 end, { desc = '[R] Save and [S]ource file' })
 
+-- CopilotChat keymaps
 vim.keymap.set('n', '<leader>co', '<cmd>CopilotChatOpen<CR>', { desc = '[C]opilotChat [O]pen' })
 vim.keymap.set('n', '<leader>cc', '<cmd>CopilotChatClose<CR>', { desc = '[C]opilotChat [C]lose' })
 vim.keymap.set('n', '<leader>ct', '<cmd>CopilotChatToggle<CR>', { desc = '[C]opilotChat [T]oggle' })
+
+-- Buffer keymaps
+vim.keymap.set('n', '<leader>bn', '<cmd>bnext<CR>', { desc = '[B]uffer [N]ext' })
+vim.keymap.set('n', '<leader>bp', '<cmd>bp<CR>', { desc = '[B]uffer [P]revious' })
 
 vim.keymap.set('n', '<leader>qr', function()
   vim.cmd 'silent write'
@@ -860,3 +892,5 @@ vim.keymap.set('n', '<leader>qr', function()
 end, { desc = '[Q]uarto [R]ender file' })
 
 vim.keymap.set('n', '<leader>sb', require('telescope').extensions.bibtex.bibtex, { desc = '[S]earch [B]ibTeX entries' })
+
+vim.keymap.set('n', '<leader>a', '<cmd>AerialNavToggle<CR>')
