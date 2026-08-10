@@ -86,14 +86,12 @@ vim.opt.expandtab = true
 vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 
 local function wrap_paragraph()
-  local line_number = vim.fn.line('.')
+  local line_number = vim.fn.line '.'
   local current_line = vim.api.nvim_get_current_line()
-  local is_roxygen_line = function(line)
-    return line:match("^%s*#'%s*%S") ~= nil
-  end
+  local is_roxygen_line = function(line) return line:match "^%s*#'%s*%S" ~= nil end
 
   if vim.bo.filetype ~= 'r' or not is_roxygen_line(current_line) then
-    vim.cmd('normal! gqap')
+    vim.cmd 'normal! gqap'
     return
   end
 
@@ -110,7 +108,7 @@ local function wrap_paragraph()
 
   local paragraph = {}
   for index = start, finish - 1 do
-    local body = lines[index + 1]:match("^%s*#'%s*(.*)$")
+    local body = lines[index + 1]:match "^%s*#'%s*(.*)$"
     paragraph[#paragraph + 1] = body or lines[index + 1]
   end
 
@@ -120,12 +118,12 @@ local function wrap_paragraph()
 
   local original_textwidth = vim.bo.textwidth
   vim.bo.textwidth = math.max(1, original_textwidth - 3)
-  vim.cmd('normal! gqap')
+  vim.cmd 'normal! gqap'
   vim.bo.textwidth = original_textwidth
 
   local wrapped = vim.api.nvim_buf_get_lines(0, start, -1, false)
   local end_offset = 1
-  while wrapped[end_offset] and not wrapped[end_offset]:match('^%s*$') do
+  while wrapped[end_offset] and not wrapped[end_offset]:match '^%s*$' do
     end_offset = end_offset + 1
   end
   for index = 1, end_offset - 1 do
@@ -185,6 +183,13 @@ rtp:prepend(lazypath)
 require('lazy').setup({
   {
     'github/copilot.vim',
+    init = function()
+      vim.g.copilot_filetypes = {
+        ['*'] = true,
+        quarto = false,
+        rmd = false,
+      }
+    end,
   },
   {
     'nvim-lualine/lualine.nvim',
@@ -772,10 +777,10 @@ require('lazy').setup({
     },
   },
   { -- You can easily change to a different colorscheme.
-    'fneu/breezy',
-    name = 'breezy',
+    'rebelot/kanagawa.nvim',
+    name = 'kanagawa',
     priority = 1000,
-    init = function() vim.cmd.colorscheme 'breezy' end,
+    init = function() vim.cmd.colorscheme 'kanagawa' end,
   },
   -- Highlight todo, notes, etc in comments
   {
