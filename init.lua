@@ -310,9 +310,12 @@ require('lazy').setup({
 
       -- Document existing key chains
       spec = {
-        { '<leader>s', group = '[B]uffer', mode = { 'n' } },
+        { '<leader>b', group = '[B]uffer', mode = { 'n' } },
         { '<leader>s', group = '[S]earch', mode = { 'n', 'v' } },
         { '<leader>t', group = '[T]oggle' },
+        { '<leader>c', group = '[C]opilot Chat', mode = { 'n' } },
+        { '<leader>w', group = '[W]rap', mode = { 'n' } },
+        { '<leader>g', group = '[G]it', mode = { 'n' } },
         { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } }, -- Enable gitsigns recommended keymaps first
         { '<leader>r', group = '[R]EPL', mode = { 'n', 'v' } },
         { 'gr', group = 'LSP Actions', mode = { 'n' } },
@@ -836,6 +839,17 @@ require('lazy').setup({
       })
     end,
     vim.treesitter.language.register('markdown', { 'rmarkdown', 'quarto' }),
+  },
+  {
+    'NeogitOrg/neogit',
+    dependencies = {
+      'nvim-lua/plenary.nvim',
+      'sindrets/diffview.nvim',
+    },
+    config = true,
+    keys = {
+      { '<leader>gg', '<cmd>Neogit<CR>', desc = 'Open [G]it [G]raph' },
+    },
   },
   {
     'stevearc/aerial.nvim',
